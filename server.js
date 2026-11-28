@@ -330,8 +330,13 @@ const server = http.createServer(async (req, res) => {
 
 let serverInstance = null;
 if (require.main === module) {
-  serverInstance = server.listen(PORT, () => {
-    console.log(`Weather Nowcasting Server running at http://localhost:${PORT}`);
+  serverInstance = server.listen(PORT, '0.0.0.0', () => {
+    console.log(`\n=======================================================`);
+    console.log(`🌤️ Weather Forecaster Server Running!`);
+    console.log(`💻 Local computer: http://localhost:${PORT}`);
+    console.log(`📱 On your phone:  http://192.168.1.43:${PORT}`);
+    console.log(`   (Make sure your phone is connected to same Wi-Fi)`);
+    console.log(`=======================================================\n`);
   });
 }
 
