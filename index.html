@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -11,120 +10,146 @@
 <body>
 
 <header>
-    <h2>☁ Weather<span>Now</span></h2>
-    <p>Short-Term Weather Nowcasting</p>
+    <div>
+        <h2>☁ Weather<span>Now</span></h2>
+        <p>Short-Term Weather Nowcasting</p>
+    </div>
+    <div class="search-container">
+        <input type="text" id="cityInput" placeholder="Search city (e.g. London, Tokyo)..." autocomplete="off">
+        <button id="searchBtn" title="Search Location">🔍 Search</button>
+        <button id="locateBtn" title="Use Current GPS Location">📍 GPS</button>
+        <div id="searchSuggestions" class="suggestions-dropdown"></div>
+    </div>
 </header>
 
 <main>
 <section class="welcome">
     <div>
-        <p>WEATHER MONITORING SYSTEM</p>
-        <h1>Weather Dashboard</h1>
-        <p>Real-time insights and short-term predictions</p>
+        <p id="systemLabel">WEATHER MONITORING SYSTEM</p>
+        <h1 id="locationTitle">Weather Dashboard</h1>
+        <p id="lastUpdated">Real-time insights and short-term predictions</p>
     </div>
-    <span class="live">● LIVE NOWCAST</span>
+    <div class="status-indicators">
+        <button id="refreshBtn" class="refresh-pill">🔄 Refresh</button>
+        <span class="live" id="liveBadge">● LIVE NOWCAST</span>
+    </div>
 </section>
 
 <section class="current">
     <div>
         <p>CURRENT TEMPERATURE</p>
-        <h1>28°C</h1>
-        <h3>Partly Cloudy ☁️</h3>
+        <h1 id="currentTemp">--°C</h1>
+        <h3 id="currentCondition">Loading weather data...</h3>
     </div>
-    <div class="icon">🌤️</div>
+    <div class="icon" id="currentIcon">🌤️</div>
 </section>
 
 <section class="metrics">
-
     <div class="card">
         <p>💧 Humidity</p>
-        <h2>65%</h2>
+        <h2 id="currentHumidity">--%</h2>
     </div>
 
     <div class="card">
         <p>💨 Wind Speed</p>
-        <h2>12 km/h</h2>
+        <h2 id="currentWind">-- km/h</h2>
     </div>
 
     <div class="card">
         <p>🌧️ Rain Probability</p>
-        <h2>10%</h2>
+        <h2 id="currentRain">--%</h2>
     </div>
-
 </section>
 
 <section class="chart">
-    <h2>Temperature Prediction</h2>
-    <p>Short-term forecast · Next 6 hours</p>
+    <div class="chart-header">
+        <div>
+            <h2>Temperature Prediction</h2>
+            <p>Short-term forecast · Next 6 hours</p>
+        </div>
+        <div class="chart-toggle">
+            <span class="badge-tag">Hourly Nowcast Model</span>
+        </div>
+    </div>
 
     <div class="chart-area">
         <canvas id="weatherChart"></canvas>
     </div>
 
-<div class="legend">
-    <span>🔵 Predicted Temperature</span>
-    <span>▰ Confidence Interval</span>
-</div>
+    <div class="legend">
+        <span><span class="dot blue"></span> Predicted Temperature</span>
+        <span><span class="dot band"></span> Confidence Interval (±Uncertainty)</span>
+    </div>
 
-<p class="chart-note">
-    The shaded region represents the uncertainty
-    range of predicted temperature.
-</p>
+    <p class="chart-note">
+        The shaded region represents the uncertainty range of predicted temperature as the nowcast horizon extends.
+    </p>
 </section>
-<section class="insights">
 
+<section class="insights">
     <h2>Forecast Insights</h2>
     <p>Quick analysis of upcoming weather conditions</p>
 
     <div class="insight-grid">
-
         <div class="insight-card">
             <span>🌡️ Peak Temperature</span>
-            <h2 id="peakTemp">31°C</h2>
-            <p>Expected maximum</p>
+            <h2 id="peakTemp">--°C</h2>
+            <p>Expected maximum (Next 6h)</p>
         </div>
 
         <div class="insight-card">
             <span>📊 Temperature Range</span>
-            <h2 id="tempRange">28-31°C</h2>
-            <p>Next 6 hours</p>
+            <h2 id="tempRange">-- - --°C</h2>
+            <p>Next 6 hours span</p>
         </div>
 
         <div class="insight-card">
             <span>🎯 Prediction Uncertainty</span>
-            <h2 id="uncertainty">6°C</h2>
+            <h2 id="uncertainty">--°C</h2>
             <p>Maximum interval width</p>
         </div>
-
     </div>
-
 </section>
+
 <section class="scrubber">
     <h2>Forecast Timeline</h2>
-    <p>Select a forecast hour</p>
+    <p>Select a forecast hour to inspect projected metrics</p>
 
-    <input type="range" id="timeSlider"
-           min="0" max="6" value="0">
+    <input type="range" id="timeSlider" min="0" max="6" value="0">
 
     <div class="time">
         <span>Now</span>
-        <span>+3 Hours</span>
-        <span>+6 Hours</span>
+        <span>+1h</span>
+        <span>+2h</span>
+        <span>+3h</span>
+        <span>+4h</span>
+        <span>+5h</span>
+        <span>+6h</span>
     </div>
 
     <div class="selected">
-        <p>Selected Temperature</p>
-        <h2 id="selectedTemp">28°C</h2>
-        <p id="selectedHour">Now</p>
+        <div class="selected-row">
+            <div>
+                <p>Selected Temperature</p>
+                <h2 id="selectedTemp">--°C</h2>
+                <p id="selectedHour">Now</p>
+            </div>
+            <div class="selected-metrics">
+                <div><span>💧 Humidity:</span> <strong id="selectedHumidity">--%</strong></div>
+                <div><span>💨 Wind:</span> <strong id="selectedWind">-- km/h</strong></div>
+                <div><span>🌧️ Rain:</span> <strong id="selectedRain">--%</strong></div>
+            </div>
+        </div>
     </div>
 </section>
 
 </main>
 
 <footer>
+    <p>☁ WeatherNow Short-Term Weather Forecaster &bull; Powered by Atmospheric Numerical Nowcasting API</p>
 </footer>
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="script.js"></script>
-
 </body>
 </html>
