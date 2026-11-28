@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-// Simple CRC32 implementation
+// CRC32 helper
 function makeCrcTable() {
   let c;
   const table = [];
@@ -24,7 +24,7 @@ function crc32(buf) {
   return (crc ^ (-1)) >>> 0;
 }
 
-// Build a valid uncompressed (Store) ZIP archive buffer containing files
+// Build valid uncompressed ZIP
 function createZip(files) {
   const localHeaders = [];
   const centralHeaders = [];
@@ -36,42 +36,39 @@ function createZip(files) {
     const crc = crc32(dataBuf);
     const size = dataBuf.length;
 
-    // Local file header (30 bytes + name)
     const localHeader = Buffer.alloc(30 + nameBuf.length);
-    localHeader.writeUInt32LE(0x04034b50, 0); // signature
-    localHeader.writeUInt16LE(20, 4);         // version needed
-    localHeader.writeUInt16LE(0, 6);          // flags
-    localHeader.writeUInt16LE(0, 8);          // compression (0 = stored)
-    localHeader.writeUInt16LE(0, 10);         // mod time
-    localHeader.writeUInt16LE(0, 12);         // mod date
-    localHeader.writeUInt32LE(crc, 14);       // crc32
-    localHeader.writeUInt32LE(size, 18);      // compressed size
-    localHeader.writeUInt32LE(size, 22);      // uncompressed size
-    localHeader.writeUInt16LE(nameBuf.length, 26); // name length
-    localHeader.writeUInt16LE(0, 28);         // extra field length
+    localHeader.writeUInt32LE(0x04034b50, 0);
+    localHeader.writeUInt16LE(20, 4);
+    localHeader.writeUInt16LE(0, 6);
+    localHeader.writeUInt16LE(0, 8);
+    localHeader.writeUInt16LE(0, 10);
+    localHeader.writeUInt16LE(0, 12);
+    localHeader.writeUInt32LE(crc, 14);
+    localHeader.writeUInt32LE(size, 18);
+    localHeader.writeUInt32LE(size, 22);
+    localHeader.writeUInt16LE(nameBuf.length, 26);
+    localHeader.writeUInt16LE(0, 28);
     nameBuf.copy(localHeader, 30);
 
     localHeaders.push(localHeader, dataBuf);
 
-    // Central directory header (46 bytes + name)
     const centralHeader = Buffer.alloc(46 + nameBuf.length);
-    centralHeader.writeUInt32LE(0x02014b50, 0); // signature
-    centralHeader.writeUInt16LE(20, 4);          // version made by
-    centralHeader.writeUInt16LE(20, 6);          // version needed
-    centralHeader.writeUInt16LE(0, 8);           // flags
-    centralHeader.writeUInt16LE(0, 10);          // compression
-    centralHeader.writeUInt16LE(0, 12);          // mod time
-    centralHeader.writeUInt16LE(0, 14);          // mod date
-    centralHeader.writeUInt32LE(crc, 16);        // crc32
-    centralHeader.writeUInt32LE(size, 20);       // compressed size
-    centralHeader.writeUInt32LE(size, 24);       // uncompressed size
+    centralHeader.writeUInt32LE(0x02014b50, 0);
+    centralHeader.writeUInt16LE(20, 4);
+    centralHeader.writeUInt16LE(20, 6);
+    centralHeader.writeUInt16LE(0, 8);
+    centralHeader.writeUInt16LE(0, 10);
+    centralHeader.writeUInt16LE(0, 12);
+    centralHeader.writeUInt32LE(crc, 16);
+    centralHeader.writeUInt32LE(size, 20);
+    centralHeader.writeUInt32LE(size, 24);
     centralHeader.writeUInt16LE(nameBuf.length, 28);
-    centralHeader.writeUInt16LE(0, 30);          // extra len
-    centralHeader.writeUInt16LE(0, 32);          // comment len
-    centralHeader.writeUInt16LE(0, 34);          // disk num start
-    centralHeader.writeUInt16LE(0, 36);          // internal attr
-    centralHeader.writeUInt32LE(0, 38);          // external attr
-    centralHeader.writeUInt32LE(offset, 42);     // relative offset of local header
+    centralHeader.writeUInt16LE(0, 30);
+    centralHeader.writeUInt16LE(0, 32);
+    centralHeader.writeUInt16LE(0, 34);
+    centralHeader.writeUInt16LE(0, 36);
+    centralHeader.writeUInt32LE(0, 38);
+    centralHeader.writeUInt32LE(offset, 42);
     nameBuf.copy(centralHeader, 46);
 
     centralHeaders.push(centralHeader);
@@ -85,21 +82,19 @@ function createZip(files) {
     centralSize += ch.length;
   }
 
-  // End of central directory record (22 bytes)
   const eocd = Buffer.alloc(22);
-  eocd.writeUInt32LE(0x06054b50, 0);                 // signature
-  eocd.writeUInt16LE(0, 4);                          // disk number
-  eocd.writeUInt16LE(0, 6);                          // disk with start of central dir
-  eocd.writeUInt16LE(files.length, 8);               // num entries on this disk
-  eocd.writeUInt16LE(files.length, 10);              // total entries
-  eocd.writeUInt32LE(centralSize, 12);               // central dir size
-  eocd.writeUInt32LE(centralOffset, 16);             // offset of central dir
-  eocd.writeUInt16LE(0, 20);                         // comment length
+  eocd.writeUInt32LE(0x06054b50, 0);
+  eocd.writeUInt16LE(0, 4);
+  eocd.writeUInt16LE(0, 6);
+  eocd.writeUInt16LE(files.length, 8);
+  eocd.writeUInt16LE(files.length, 10);
+  eocd.writeUInt32LE(centralSize, 12);
+  eocd.writeUInt32LE(centralOffset, 16);
+  eocd.writeUInt16LE(0, 20);
 
   return Buffer.concat([...localHeaders, ...centralHeaders, eocd]);
 }
 
-// OpenXML Document Content
 const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
   <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
@@ -115,7 +110,7 @@ const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
   <w:body>
-    <!-- Title -->
+    <!-- Document Title -->
     <w:p>
       <w:pPr>
         <w:jc w:val="center"/>
@@ -127,7 +122,7 @@ const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
           <w:color w:val="164E75"/>
           <w:sz w:val="56"/>
         </w:rPr>
-        <w:t>Short-Term Weather Forecaster (Nowcasting)</w:t>
+        <w:t>Short-Term Weather Forecaster (WeatherNow)</w:t>
       </w:r>
     </w:p>
 
@@ -143,11 +138,11 @@ const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
           <w:color w:val="475569"/>
           <w:sz w:val="26"/>
         </w:rPr>
-        <w:t>Full-Stack Technical Documentation &amp; Implementation Report</w:t>
+        <w:t>Full-Stack Technical Documentation, Mobile Architecture &amp; Deployment Guide</w:t>
       </w:r>
     </w:p>
 
-    <!-- Section: 1. Executive Summary -->
+    <!-- Section 1 -->
     <w:p>
       <w:pPr><w:spacing w:before="250" w:after="100"/></w:pPr>
       <w:r>
@@ -158,16 +153,16 @@ const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
     <w:p>
       <w:r>
         <w:rPr><w:sz w:val="22"/></w:rPr>
-        <w:t>This project delivers a responsive Short-Term Weather Forecaster (WeatherNow), specialized in atmospheric nowcasting for a 0 to 6-hour lookahead horizon. The system couples a modern dark cyber-aesthetic frontend dashboard with a Node.js numerical nowcasting backend that combines live high-resolution meteorological models, dynamic statistical uncertainty estimation, global city geocoding, and geolocation (GPS) detection.</w:t>
+        <w:t>The Short-Term Weather Forecaster (WeatherNow) is a real-time atmospheric nowcasting web application engineered for lookahead horizons of 0 to 6 hours. The application bridges dynamic meteorological models with a responsive, dark cyber-aesthetic user interface. Key updates include full mobile phone responsiveness, a dual-mode client architecture supporting both local Node.js and static web hosting (e.g. GitHub Pages), and smart IP-based geolocation fallback for devices where browser GPS is restricted.</w:t>
       </w:r>
     </w:p>
 
-    <!-- Section: 2. Architectural Overview -->
+    <!-- Section 2 -->
     <w:p>
       <w:pPr><w:spacing w:before="250" w:after="100"/></w:pPr>
       <w:r>
         <w:rPr><w:b/><w:color w:val="0B1220"/><w:sz w:val="34"/></w:rPr>
-        <w:t>2. System Architecture &amp; Components</w:t>
+        <w:t>2. Architectural Design &amp; Dual-Mode Engine</w:t>
       </w:r>
     </w:p>
     <w:p>
@@ -176,166 +171,84 @@ const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
         <w:t>A. Backend Service (server.js)</w:t>
       </w:r>
     </w:p>
-    <w:p>
-      <w:r>
-        <w:rPr><w:sz w:val="22"/></w:rPr>
-        <w:t>• Built with pure Node.js standard libraries (http, https, url, path, fs), eliminating external runtime dependency overhead and ensuring instant deployment.</w:t>
-      </w:r>
-    </w:p>
-    <w:p>
-      <w:r>
-        <w:rPr><w:sz w:val="22"/></w:rPr>
-        <w:t>• Provides /api/nowcast endpoint: accepts latitude, longitude, and city name parameters, queries numerical meteorological models, and computes a 7-step hourly lookahead with lower and upper confidence limits.</w:t>
-      </w:r>
-    </w:p>
-    <w:p>
-      <w:r>
-        <w:rPr><w:sz w:val="22"/></w:rPr>
-        <w:t>• Provides /api/search endpoint: powers real-time city autocomplete by resolving queries against the Open-Meteo Geocoding API.</w:t>
-      </w:r>
-    </w:p>
-    <w:p>
-      <w:r>
-        <w:rPr><w:sz w:val="22"/></w:rPr>
-        <w:t>• Robust Fallback Mechanism: Features generateSyntheticNowcast(), an algorithmic diurnal model based on solar insolation harmonics that guarantees reliable predictions even during offline or upstream connectivity failures.</w:t>
-      </w:r>
-    </w:p>
-    <w:p>
-      <w:r>
-        <w:rPr><w:sz w:val="22"/></w:rPr>
-        <w:t>• Security: Built-in path normalization to safeguard against path traversal vulnerabilities.</w:t>
-      </w:r>
-    </w:p>
+    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>• Zero-Dependency Node.js: Implemented purely using core Node modules (http, https, url, path, fs) for lightweight execution without npm bloat.</w:t></w:r></w:p>
+    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>• 0.0.0.0 Binding: Configured to listen on all network interfaces, enabling seamless local LAN testing from smartphones and tablets over Wi-Fi.</w:t></w:r></w:p>
+    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>• Endpoints: /api/nowcast (computes 7-hour trajectory with uncertainty bounds) and /api/search (city geocoding autocomplete).</w:t></w:r></w:p>
+    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>• Diurnal Fallback Simulator: Built-in generateSyntheticNowcast() guarantees uninterrupted operation using solar radiation formulas even if external APIs or network connectivity fail.</w:t></w:r></w:p>
+    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>• Security: Path normalization protects against directory traversal vulnerabilities.</w:t></w:r></w:p>
 
     <w:p>
       <w:r>
         <w:rPr><w:b/><w:sz w:val="24"/></w:rPr>
-        <w:t>B. Frontend Dashboard (index.html, style.css, script.js)</w:t>
+        <w:t>B. Dual-Mode Client-Side Architecture (script.js)</w:t>
       </w:r>
     </w:p>
-    <w:p>
-      <w:r>
-        <w:rPr><w:sz w:val="22"/></w:rPr>
-        <w:t>• Live Current Weather Station: Displays real-time temperature, WMO weather interpretation icon, conditions text, relative humidity, wind speed, and rain probability.</w:t>
-      </w:r>
-    </w:p>
-    <w:p>
-      <w:r>
-        <w:rPr><w:sz w:val="22"/></w:rPr>
-        <w:t>• Chart.js Uncertainty Visualizer: Visualizes the predicted temperature trajectory along with a semi-transparent confidence interval band representing atmospheric variance.</w:t>
-      </w:r>
-    </w:p>
-    <w:p>
-      <w:r>
-        <w:rPr><w:sz w:val="22"/></w:rPr>
-        <w:t>• Synchronized Scrubber Timeline: An interactive range slider (0 to 6 hours) that highlights graph coordinates dynamically and reveals projected temperature, humidity, wind, and rain at that exact future hour.</w:t>
-      </w:r>
-    </w:p>
-    <w:p>
-      <w:r>
-        <w:rPr><w:sz w:val="22"/></w:rPr>
-        <w:t>• Real-Time Search &amp; GPS Locate: Includes an autocomplete search bar with dropdown results and a one-click GPS button for automatic device location detection.</w:t>
-      </w:r>
-    </w:p>
+    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>• Autonomous Client Mode: script.js can connect directly to the Open-Meteo REST APIs and geocoding services. This allows the application to be deployed as a completely static, serverless website (GitHub Pages, Netlify, Vercel) without needing a running server.</w:t></w:r></w:p>
+    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>• Smart GPS &amp; IP Geolocation: Browsers block hardware GPS over HTTP connections. The application implements an automated fallback: it queries ipapi.co to obtain high-accuracy city and coordinate data when GPS permissions or HTTPS constraints prevent hardware location access.</w:t></w:r></w:p>
+    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>• Synchronized Scrubber Timeline: An interactive range slider (0 to 6h) highlights graph data points in Chart.js and updates projected temperature, humidity, wind, and rain indicators in real time.</w:t></w:r></w:p>
 
-    <!-- Section: 3. Mathematical & Nowcasting Model -->
+    <!-- Section 3 -->
     <w:p>
       <w:pPr><w:spacing w:before="250" w:after="100"/></w:pPr>
       <w:r>
         <w:rPr><w:b/><w:color w:val="0B1220"/><w:sz w:val="34"/></w:rPr>
-        <w:t>3. Meteorological Nowcasting Logic</w:t>
+        <w:t>3. Mobile Phone &amp; Tablet Responsiveness (style.css)</w:t>
       </w:r>
     </w:p>
+    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>The user interface has been comprehensively optimized for mobile devices across standard breakpoints (900px, 650px, and 380px):</w:t></w:r></w:p>
+    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>• Flexible Header: The search box expands across the full viewport on smartphones, placing the Search and GPS buttons into touch-friendly flex controls.</w:t></w:r></w:p>
+    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>• Dynamic Typography: Large temperature displays adapt from 56px on desktop down to 42px/38px on narrow screens to eliminate horizontal scrolling.</w:t></w:r></w:p>
+    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>• Adaptive Chart Canvas: Chart height scales from 300px to 220px (and 190px on compact screens), maintaining clean aspect ratios and legible confidence bands.</w:t></w:r></w:p>
+    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>• Stacked Metrics &amp; Insights: 3-column metric cards gracefully reorder into single-column or dual-column cards with touch padding.</w:t></w:r></w:p>
+
+    <!-- Section 4 -->
     <w:p>
+      <w:pPr><w:spacing w:before="250" w:after="100"/></w:pPr>
       <w:r>
-        <w:rPr><w:sz w:val="22"/></w:rPr>
-        <w:t>Atmospheric nowcasting operates on a shorter timescale (0-6 hours) than synoptic forecasting. In our system:</w:t>
+        <w:rPr><w:b/><w:color w:val="0B1220"/><w:sz w:val="34"/></w:rPr>
+        <w:t>4. Mathematical Nowcasting Formulation</w:t>
       </w:r>
     </w:p>
-    <w:p>
-      <w:r>
-        <w:rPr><w:sz w:val="22"/></w:rPr>
-        <w:t>1. Uncertainty Expansion Formula: As lookahead horizon h increases from 0 to 6 hours, prediction variance increases due to atmospheric entropy:</w:t>
-      </w:r>
-    </w:p>
+    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>1. Statistical Confidence Bounds: Prediction variance grows monotonically with time horizon h (0 to 6 hours):</w:t></w:r></w:p>
     <w:p>
       <w:pPr><w:ind w:left="400"/></w:pPr>
-      <w:r>
-        <w:rPr><w:b/><w:sz w:val="22"/></w:rPr>
-        <w:t>Margin(h) = 0.8°C + (h × 0.45°C)</w:t>
-      </w:r>
+      <w:r><w:rPr><w:b/><w:sz w:val="22"/></w:rPr><w:t>Margin(h) = 0.8°C + (h × 0.45°C)</w:t></w:r>
     </w:p>
-    <w:p>
-      <w:r>
-        <w:rPr><w:sz w:val="22"/></w:rPr>
-        <w:t>Lower Bound = Temperature(h) - Margin(h), Upper Bound = Temperature(h) + Margin(h).</w:t>
-      </w:r>
-    </w:p>
-    <w:p>
-      <w:r>
-        <w:rPr><w:sz w:val="22"/></w:rPr>
-        <w:t>2. Diurnal Cycle Modeling: When running synthetic nowcast simulations, solar irradiance is modeled sinusoidally across 24 hours, modulating surface sensible heat flux and inverse relative humidity.</w:t>
-      </w:r>
-    </w:p>
+    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>Lower Limit = Temp(h) - Margin(h), Upper Limit = Temp(h) + Margin(h).</w:t></w:r></w:p>
+    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>2. Diurnal Cycle Simulation: Offline estimates use solar insolation harmonics: T(t) = T_base + A × sin((t/24) × 2π - π/2).</w:t></w:r></w:p>
 
-    <!-- Section: 4. Verification and Test Suite -->
+    <!-- Section 5 -->
     <w:p>
       <w:pPr><w:spacing w:before="250" w:after="100"/></w:pPr>
       <w:r>
         <w:rPr><w:b/><w:color w:val="0B1220"/><w:sz w:val="34"/></w:rPr>
-        <w:t>4. Quality Assurance &amp; Test Suite (test.js)</w:t>
+        <w:t>5. Automated Quality Assurance Suite (test.js)</w:t>
       </w:r>
     </w:p>
-    <w:p>
-      <w:r>
-        <w:rPr><w:sz w:val="22"/></w:rPr>
-        <w:t>An automated integration test suite was created with 10 test scenarios:</w:t>
-      </w:r>
-    </w:p>
-    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>• Test 1: HTML Dashboard root endpoint returns HTTP 200 with required UI elements.</w:t></w:r></w:p>
-    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>• Test 2: CSS Stylesheet delivery verification.</w:t></w:r></w:p>
-    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>• Test 3: JavaScript client-side bundle verification.</w:t></w:r></w:p>
-    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>• Test 4: Default /api/nowcast JSON schema &amp; 7-step array length validation.</w:t></w:r></w:p>
-    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>• Test 5: Mathematical consistency check (Lower &lt;= Predicted &lt;= Upper).</w:t></w:r></w:p>
-    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>• Test 6: Coordinate-specific nowcast calculation (latitude &amp; longitude parameters).</w:t></w:r></w:p>
-    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>• Test 7: City geocoding search (/api/search?q=Tokyo) returning valid geographic coordinates.</w:t></w:r></w:p>
-    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>• Test 8: Search API query validation (returns HTTP 400 when missing q parameter).</w:t></w:r></w:p>
-    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>• Test 9: Directory traversal attack rejection.</w:t></w:r></w:p>
-    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>• Test 10: 404 response handling for nonexistent assets.</w:t></w:r></w:p>
+    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>The automated test suite verifies 10 core integration requirements:</w:t></w:r></w:p>
+    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>1. HTML Dashboard root availability (HTTP 200)</w:t></w:r></w:p>
+    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>2. CSS Stylesheet delivery</w:t></w:r></w:p>
+    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>3. JavaScript client script delivery</w:t></w:r></w:p>
+    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>4. /api/nowcast schema and 7-element hourly array length</w:t></w:r></w:p>
+    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>5. Verification that Lower &lt;= Predicted &lt;= Upper for all steps</w:t></w:r></w:p>
+    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>6. Coordinate-specific nowcast calculations</w:t></w:r></w:p>
+    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>7. Geocoding city search API (/api/search)</w:t></w:r></w:p>
+    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>8. Input validation error handling (HTTP 400 for empty search)</w:t></w:r></w:p>
+    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>9. Directory traversal attack defense</w:t></w:r></w:p>
+    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>10. 404 response handling for nonexistent routes</w:t></w:r></w:p>
 
-    <!-- Section: 5. How to Run -->
+    <!-- Section 6 -->
     <w:p>
       <w:pPr><w:spacing w:before="250" w:after="100"/></w:pPr>
       <w:r>
         <w:rPr><w:b/><w:color w:val="0B1220"/><w:sz w:val="34"/></w:rPr>
-        <w:t>5. Execution &amp; Deployment Instructions</w:t>
+        <w:t>6. Deployment &amp; Public Hosting Instructions</w:t>
       </w:r>
     </w:p>
-    <w:p>
-      <w:r>
-        <w:rPr><w:sz w:val="22"/></w:rPr>
-        <w:t>1. Start the application:</w:t>
-      </w:r>
-    </w:p>
-    <w:p>
-      <w:pPr><w:ind w:left="400"/></w:pPr>
-      <w:r>
-        <w:rPr><w:b/><w:sz w:val="22"/></w:rPr>
-        <w:t>node server.js</w:t>
-      </w:r>
-    </w:p>
-    <w:p>
-      <w:r>
-        <w:rPr><w:sz w:val="22"/></w:rPr>
-        <w:t>2. Open your web browser and navigate to: http://localhost:3000</w:t>
-      </w:r>
-    </w:p>
-    <w:p>
-      <w:r>
-        <w:rPr><w:sz w:val="22"/></w:rPr>
-        <w:t>3. Use the search bar to look up any worldwide city or click '📍 GPS' to nowcast your local coordinates.</w:t>
-      </w:r>
-    </w:p>
+    <w:p><w:r><w:rPr><w:b/><w:sz w:val="22"/></w:rPr><w:t>A. Local &amp; LAN Deployment (Phone on Wi-Fi):</w:t></w:r></w:p>
+    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>Execute 'node server.js'. Open http://localhost:3000 on your PC or http://&lt;your-local-ip&gt;:3000 on your phone connected to the same Wi-Fi network.</w:t></w:r></w:p>
+    <w:p><w:r><w:rPr><w:b/><w:sz w:val="22"/></w:rPr><w:t>B. Free Live Public Website (GitHub Pages):</w:t></w:r></w:p>
+    <w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>In the GitHub repository settings, navigate to Pages &gt; Source &gt; Deploy from Branch (main / root). Because the client supports direct API fetching, the site will immediately be live publicly with full HTTPS security and native hardware GPS support.</w:t></w:r></w:p>
   </w:body>
 </w:document>`;
 
@@ -348,4 +261,4 @@ const files = [
 const zipBuffer = createZip(files);
 const outputPath = path.join(__dirname, 'Weather_Nowcaster_Project_Documentation.docx');
 fs.writeFileSync(outputPath, zipBuffer);
-console.log(`Successfully generated Word Document at: ${outputPath}`);
+console.log(`Updated Word Document generated at: ${outputPath}`);
