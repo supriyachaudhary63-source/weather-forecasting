@@ -482,34 +482,211 @@ footer {
     margin-top: 40px;
 }
 
-/* Responsive */
+/* Responsive adjustments for Tablets and Mobile Phones */
 @media(max-width: 900px) {
+    header {
+        padding: 14px 5%;
+    }
     .metrics, .insight-grid {
         grid-template-columns: repeat(2, 1fr);
     }
 }
 
 @media(max-width: 650px) {
+    body {
+        font-size: 14px;
+    }
+
     header {
+        padding: 14px 16px;
         flex-direction: column;
         align-items: stretch;
+        gap: 14px;
     }
+
     .search-container {
         min-width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
     }
-    .metrics, .insight-grid {
+
+    .search-container input {
+        flex: 1 1 100%;
+        min-width: 0;
+        font-size: 14px;
+        padding: 11px 14px;
+    }
+
+    .search-container button {
+        flex: 1 1 calc(50% - 4px);
+        padding: 11px 10px;
+        text-align: center;
+        justify-content: center;
+    }
+
+    .suggestions-dropdown {
+        right: 0;
+        left: 0;
+        max-height: 200px;
+    }
+
+    main {
+        padding: 18px 12px;
+    }
+
+    .welcome {
+        margin-bottom: 18px;
+        gap: 12px;
+    }
+
+    .welcome h1 {
+        font-size: 26px;
+    }
+
+    .status-indicators {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .refresh-pill {
+        flex: 1;
+        text-align: center;
+        padding: 8px 12px;
+    }
+
+    .current {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        padding: 22px 18px;
+        min-height: auto;
+    }
+
+    .current h1 {
+        font-size: 42px;
+    }
+
+    .current h3 {
+        font-size: 16px;
+    }
+
+    .current .icon {
+        font-size: 52px;
+    }
+
+    .current::after {
+        width: 150px;
+        height: 150px;
+        right: -30px;
+        top: -40px;
+    }
+
+    .metrics {
         grid-template-columns: 1fr;
+        gap: 12px;
+        margin: 16px 0;
     }
+
+    .card, .chart, .scrubber {
+        padding: 18px 16px;
+        border-radius: 12px;
+    }
+
+    .card h2 {
+        font-size: 24px;
+        margin-top: 8px;
+    }
+
+    .chart-area {
+        height: 220px;
+        margin-top: 14px;
+    }
+
+    .legend {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        font-size: 12px;
+    }
+
+    .insight-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .insight-card {
+        padding: 18px 16px;
+    }
+
+    .insight-card h2 {
+        font-size: 22px;
+        margin: 8px 0 4px;
+    }
+
+    .scrubber {
+        padding: 20px 16px;
+    }
+
+    .time {
+        font-size: 11px;
+    }
+
+    .selected {
+        padding: 16px;
+        margin-top: 16px;
+    }
+
+    .selected-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+    }
+
+    .selected h2 {
+        font-size: 28px;
+    }
+
+    .selected-metrics {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+        width: 100%;
+    }
+
+    .selected-metrics > div {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+
+    footer {
+        padding: 20px 14px;
+        font-size: 11px;
+    }
+}
+
+/* Extra small devices (max 380px) */
+@media(max-width: 380px) {
     .current {
         flex-direction: column;
         text-align: center;
-        gap: 15px;
     }
+
     .current h1 {
+        font-size: 38px;
+    }
+
+    .current .icon {
         font-size: 44px;
     }
-    .selected-row {
-        flex-direction: column;
-        align-items: flex-start;
+
+    .chart-area {
+        height: 190px;
+    }
+
+    .time {
+        font-size: 9px;
     }
 }
